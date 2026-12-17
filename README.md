@@ -50,12 +50,14 @@ Open [http://localhost:3000](http://localhost:3000) and drop in your history exp
 ```
 app/                      Page, layout and global styles
 components/wrapped/       Slideshow, slides, dashboard and export instructions
+components/ui/card.tsx    Card primitives used by the dashboard
 hooks/use-history-analyzer.ts   Starts the worker and exposes data / loading / error
 workers/history.worker.ts       Web Worker entry point
 lib/analyzer.ts           Parsing (JSON/CSV, timestamps, URLs) and aggregation
 lib/categories.ts         Domain → category map
 lib/stats.ts              Shared date and stat helpers used by the UI
 lib/types.ts              Shared types, including the worker message contract
+lib/utils.ts              cn() helper for merging Tailwind classes
 tests/                    Vitest unit tests
 ```
 
