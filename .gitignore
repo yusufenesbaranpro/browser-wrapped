@@ -57,3 +57,6 @@ next-env.d.ts
 # logs
 logs
 *.log
+
+# sql.js wasm (copied by scripts/copy-sqljs-wasm.mjs)
+public/sql-wasm.wasm
