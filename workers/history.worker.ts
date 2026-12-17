@@ -1,5 +1,6 @@
 /// <reference lib="webworker" />
-import { analyzeHistoryText, UserFacingError } from "../lib/analyzer";
+import { UserFacingError } from "../lib/analyzer";
+import { analyzeHistoryFile } from "../lib/history-file";
 import type { WorkerRequest, WorkerResponse } from "../lib/types";
 
 declare const self: DedicatedWorkerGlobalScope;
@@ -7,9 +8,10 @@ declare const self: DedicatedWorkerGlobalScope;
 self.onmessage = async (event: MessageEvent<WorkerRequest>) => {
     let response: WorkerResponse;
     try {
-        const text = await event.data.text();
-        response = { type: "RESULT", payload: analyzeHistoryText(text) };
+        response = { type: "RESULT", payload: await analyzeHistoryFile(event.data) };
     } catch (err) {
+        // Unexpected failures stay on the device but are logged for debugging.
+        if (!(err instanceof UserFacingError)) console.error("[history worker]", err);
         response = {
             type: "ERROR",
             payload:

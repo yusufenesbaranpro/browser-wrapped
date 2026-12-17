@@ -1,7 +1,9 @@
 "use client";
+import { useState } from "react";
 import { AnalyzedData } from "@/lib/types";
+import { renderShareImage, shareOrDownload, type ShareFormat } from "@/lib/share-image";
 import { motion } from "framer-motion";
-import { Globe, Clock, LayoutGrid, Flame, Star, Calendar, ChevronRight, Compass } from "lucide-react";
+import { Globe, Clock, LayoutGrid, Flame, Star, Calendar, ChevronRight, Compass, Download } from "lucide-react";
 import { DAY_FULL, formatDateKey, formatHour, peakDay as getPeakDay, peakHour as getPeakHour, personaFor } from "@/lib/stats";
 
 interface FinalSummarySlideProps {
@@ -10,6 +12,23 @@ interface FinalSummarySlideProps {
 }
 
 export function FinalSummarySlide({ data, onComplete }: FinalSummarySlideProps) {
+    const [busy, setBusy] = useState<ShareFormat | null>(null);
+    const [shareError, setShareError] = useState<string | null>(null);
+
+    const handleShare = async (format: ShareFormat) => {
+        if (busy) return;
+        setBusy(format);
+        setShareError(null);
+        try {
+            const blob = await renderShareImage(data, format);
+            await shareOrDownload(blob, `browser-wrapped-${format}.png`);
+        } catch {
+            setShareError("Could not create the image. Please try again.");
+        } finally {
+            setBusy(null);
+        }
+    };
+
     const peakHour = getPeakHour(data);
     const peakDay = getPeakDay(data);
     const peakDayName = DAY_FULL[peakDay.day] ?? peakDay.day;
@@ -139,6 +158,32 @@ export function FinalSummarySlide({ data, onComplete }: FinalSummarySlideProps) 
                     {data.skippedEntries.toLocaleString()} entries were skipped (browser pages or missing dates).
                 </p>
             )}
+
+            {/* Share image */}
+            <div className="flex flex-col items-center gap-2" role="group" aria-label="Share image">
+                <div className="flex flex-wrap justify-center gap-3">
+                    {([
+                        ["story", "Story (9:16)"],
+                        ["square", "Square (1:1)"],
+                    ] as const).map(([fmt, label]) => (
+                        <button
+                            key={fmt}
+                            type="button"
+                            onClick={() => handleShare(fmt)}
+                            disabled={busy !== null}
+                            aria-busy={busy === fmt}
+                            aria-label={busy === fmt ? `Creating ${label} image` : `Share image: ${label}`}
+                            className="flex items-center gap-2 px-5 py-3 rounded-2xl bg-white/15 hover:bg-white/25 disabled:opacity-60 text-white text-sm font-mono transition-colors focus-visible:outline-2 focus-visible:outline-white"
+                        >
+                            <Download className="w-4 h-4" aria-hidden="true" />
+                            {busy === fmt ? "Creating…" : label}
+                        </button>
+                    ))}
+                </div>
+                <p role="status" className="text-xs font-mono text-white/80 text-center min-h-4">
+                    {shareError ?? ""}
+                </p>
+            </div>
 
             {/* CTA */}
             <motion.button

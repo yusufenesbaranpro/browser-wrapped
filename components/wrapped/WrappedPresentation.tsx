@@ -2,8 +2,8 @@
 
 import { useState, useEffect, useCallback } from "react";
 import { AnalyzedData } from "@/lib/types";
-import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
-import { ArrowBigLeft, ArrowBigRight } from "lucide-react";
+import { motion, AnimatePresence, useReducedMotion, type PanInfo } from "framer-motion";
+import { ArrowBigLeft, ArrowBigRight, LayoutDashboard } from "lucide-react";
 import { IntroSlide } from "./slides/IntroSlide";
 import { TopSitesSlide } from "./slides/TopSitesSlide";
 import { CategoriesSlide } from "./slides/CategoriesSlide";
@@ -55,10 +55,19 @@ export function WrappedPresentation({ data, onReset, onComplete }: WrappedPresen
         const handleKeyDown = (e: KeyboardEvent) => {
             if (e.key === "ArrowRight") paginate(1);
             if (e.key === "ArrowLeft") paginate(-1);
+            if (e.key === "Escape") onComplete();
         };
         window.addEventListener("keydown", handleKeyDown);
         return () => window.removeEventListener("keydown", handleKeyDown);
-    }, [paginate]);
+    }, [paginate, onComplete]);
+
+    // Horizontal swipe changes slides. drag="x" keeps touch-action: pan-y so vertical scroll still works.
+    const handleDragEnd = (_: unknown, info: PanInfo) => {
+        const { offset, velocity } = info;
+        if (Math.abs(offset.x) < Math.abs(offset.y)) return;
+        if (offset.x < -80 || velocity.x < -500) paginate(1);
+        else if (offset.x > 80 || velocity.x > 500) paginate(-1);
+    };
 
     const isFirst = currentSlide === 0;
     const isLast = currentSlide === SLIDES.length - 1;
@@ -114,6 +123,11 @@ export function WrappedPresentation({ data, onReset, onComplete }: WrappedPresen
                         aria-roledescription="slide"
                         aria-label={`${currentSlide + 1} of ${SLIDES.length}: ${slide.label}`}
                         tabIndex={0}
+                        drag="x"
+                        dragConstraints={{ left: 0, right: 0 }}
+                        dragElastic={0.12}
+                        dragDirectionLock
+                        onDragEnd={handleDragEnd}
                         className="w-full max-w-5xl h-full overflow-y-auto overscroll-contain flex flex-col rounded-xl focus:outline-none focus-visible:outline-2 focus-visible:outline-white/70"
                     >
                         {/* my-auto centres short slides but lets tall ones start at the top and scroll */}
@@ -182,7 +196,16 @@ export function WrappedPresentation({ data, onReset, onComplete }: WrappedPresen
             </nav>
 
             {/* Top right controls */}
-            <div className="fixed top-4 right-4 z-50 flex gap-3">
+            <div className="fixed top-4 right-4 z-50 flex gap-2 sm:gap-3">
+                <button
+                    type="button"
+                    onClick={onComplete}
+                    aria-label="Skip to dashboard"
+                    title="Skip to dashboard (Esc)"
+                    className="p-2 rounded-full bg-white/15 hover:bg-white/25 backdrop-blur transition-colors focus-visible:outline-2 focus-visible:outline-white"
+                >
+                    <LayoutDashboard className="w-5 h-5" aria-hidden="true" />
+                </button>
                 <button
                     type="button"
                     onClick={onReset}
