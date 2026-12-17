@@ -1,5 +1,7 @@
-import { useState, useRef, useEffect } from "react";
+import { useState, useRef, useEffect, useCallback } from "react";
 import { AnalyzedData, WorkerResponse } from "@/lib/types";
+
+const CRASH_MESSAGE = "The analyzer stopped unexpectedly while reading this file. Please try another export.";
 
 export function useHistoryAnalyzer() {
     const [data, setData] = useState<AnalyzedData | null>(null);
@@ -8,28 +10,46 @@ export function useHistoryAnalyzer() {
     const workerRef = useRef<Worker | null>(null);
 
     useEffect(() => {
-        workerRef.current = new Worker("/worker.js");
-        workerRef.current.onmessage = (event: MessageEvent<WorkerResponse>) => {
-            const { type, payload } = event.data;
-            if (type === "RESULT") {
-                setData(payload as AnalyzedData);
-                setLoading(false);
-            } else if (type === "ERROR") {
-                setError(payload as string);
-                setLoading(false);
+        const worker = new Worker("/worker.js");
+        workerRef.current = worker;
+
+        worker.onmessage = (event: MessageEvent<WorkerResponse>) => {
+            const message = event.data;
+            if (message.type === "RESULT") {
+                setData(message.payload);
+            } else {
+                setError(message.payload);
             }
+            setLoading(false);
+        };
+        worker.onerror = (event) => {
+            event.preventDefault();
+            setError(CRASH_MESSAGE);
+            setLoading(false);
+        };
+        worker.onmessageerror = () => {
+            setError(CRASH_MESSAGE);
+            setLoading(false);
         };
 
         return () => {
-            workerRef.current?.terminate();
+            worker.terminate();
+            workerRef.current = null;
         };
     }, []);
 
-    const analyze = (file: File) => {
-        setLoading(true);
+    const analyze = useCallback((file: File) => {
+        setData(null);
         setError(null);
+        setLoading(true);
         workerRef.current?.postMessage(file);
-    };
+    }, []);
 
-    return { analyze, data, loading, error };
+    const reset = useCallback(() => {
+        setData(null);
+        setError(null);
+        setLoading(false);
+    }, []);
+
+    return { analyze, reset, data, loading, error };
 }

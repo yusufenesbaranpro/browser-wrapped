@@ -82,3 +82,24 @@ body {
 .slide-bg {
   background: radial-gradient(circle at center, #6d28d9 0%, #4c1d95 60%, #1e1b4b 100%);
 }
+/* Visible keyboard focus everywhere */
+:focus-visible {
+  outline: 2px solid #c4b5fd;
+  outline-offset: 2px;
+}
+
+/* Respect "reduce motion": stop decorative CSS animations and transitions */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+html {
+  scroll-behavior: smooth;
+}
