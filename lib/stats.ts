@@ -1,4 +1,4 @@
-import { AnalyzedData } from "@/lib/types";
+import type { AnalyzedData } from "./types";
 
 export const DAY_ORDER = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"] as const;
 

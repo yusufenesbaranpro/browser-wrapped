@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect, useCallback } from "react";
-import { AnalyzedData, WorkerResponse } from "@/lib/types";
+import type { AnalyzedData, WorkerRequest, WorkerResponse } from "@/lib/types";
 
 const CRASH_MESSAGE = "The analyzer stopped unexpectedly while reading this file. Please try another export.";
 
@@ -10,7 +10,8 @@ export function useHistoryAnalyzer() {
     const workerRef = useRef<Worker | null>(null);
 
     useEffect(() => {
-        const worker = new Worker("/worker.js");
+        // Bundled module worker: shares types and category data with the app.
+        const worker = new Worker(new URL("../workers/history.worker.ts", import.meta.url), { type: "module" });
         workerRef.current = worker;
 
         worker.onmessage = (event: MessageEvent<WorkerResponse>) => {
@@ -42,7 +43,7 @@ export function useHistoryAnalyzer() {
         setData(null);
         setError(null);
         setLoading(true);
-        workerRef.current?.postMessage(file);
+        workerRef.current?.postMessage(file satisfies WorkerRequest);
     }, []);
 
     const reset = useCallback(() => {

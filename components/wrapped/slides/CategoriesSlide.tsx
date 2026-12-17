@@ -1,4 +1,5 @@
 import { AnalyzedData } from "@/lib/types";
+import type { Category } from "@/lib/categories";
 import { useState } from "react";
 import {
     Search,
@@ -28,7 +29,7 @@ interface CategoriesSlideProps {
     data: AnalyzedData;
 }
 
-const CATEGORY_ICONS: Record<string, React.ComponentType<{ className?: string }>> = {
+const CATEGORY_ICONS: Record<Category, React.ComponentType<{ className?: string }>> = {
     "Search": Search,
     "Productivity": CheckSquare,
     "Video/Streaming": Video,
@@ -48,10 +49,11 @@ const CATEGORY_ICONS: Record<string, React.ComponentType<{ className?: string }>
     "Email": Mail,
     "Design": Palette,
     "AI Tools": Bot,
+    "Other": Globe,
 };
 
 const CategoryIcon = ({ category }: { category: string }) => {
-    const Icon = CATEGORY_ICONS[category] ?? Globe;
+    const Icon = CATEGORY_ICONS[category as Category] ?? Globe;
     return <Icon className="w-6 h-6" aria-hidden="true" />;
 };
 

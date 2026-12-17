@@ -26,3 +26,6 @@ export interface AnalyzedData {
 export type WorkerResponse =
     | { type: "RESULT"; payload: AnalyzedData }
     | { type: "ERROR"; payload: string };
+
+/** The worker receives the uploaded file itself and reads it off the main thread. */
+export type WorkerRequest = File;

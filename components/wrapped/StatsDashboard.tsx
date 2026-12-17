@@ -22,6 +22,12 @@ const COLORS = [
     "#84cc16", // lime-500 (distinct from purple)
 ];
 
+const TOOLTIP_STYLE = {
+    contentStyle: { backgroundColor: "#18181b", border: "1px solid #27272a", borderRadius: "8px", color: "#fff", fontSize: 12 },
+    labelStyle: { color: "#f4f4f5" },
+    itemStyle: { color: "#e9d5ff" },
+};
+
 export function StatsDashboard({ data }: StatsDashboardProps) {
     // ── Heatmap: the year with the most visits, keyed by local date ─────────
     const dates = data.visitsByDate;
@@ -175,16 +181,14 @@ export function StatsDashboard({ data }: StatsDashboardProps) {
                 <Card className="bg-white/5 border-white/10 backdrop-blur-sm lg:col-span-2">
                     <CardHeader><CardTitle className="text-white text-base">Visits by Hour</CardTitle></CardHeader>
                     <CardContent style={{ height: 220 }}>
-                        <ResponsiveContainer width="100%" height="100%">
+                        <ResponsiveContainer width="100%" height="100%" initialDimension={{ width: 320, height: 220 }}>
                             <BarChart data={data.visitsByHour} margin={{ top: 4, right: 4, left: -20, bottom: 0 }}>
                                 <XAxis dataKey="hour" stroke="#9ca3af" fontSize={10} tickLine={false} axisLine={false}
                                     tickFormatter={h => formatHourShort(Number(h))} interval={3} />
                                 <YAxis stroke="#9ca3af" fontSize={10} tickLine={false} axisLine={false} />
                                 <Tooltip
                                     cursor={{ fill: "rgba(255,255,255,0.05)" }}
-                                    contentStyle={{ backgroundColor: "#18181b", border: "1px solid #27272a", borderRadius: "8px", color: "#fff", fontSize: 12 }}
-                                    labelStyle={{ color: "#f4f4f5" }}
-                                    itemStyle={{ color: "#e9d5ff" }}
+                                    {...TOOLTIP_STYLE}
                                     // eslint-disable-next-line @typescript-eslint/no-explicit-any
                                     formatter={(v: any) => [Number(v).toLocaleString(), "visits"]}
                                     // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -200,15 +204,13 @@ export function StatsDashboard({ data }: StatsDashboardProps) {
                 <Card className="bg-white/5 border-white/10 backdrop-blur-sm">
                     <CardHeader><CardTitle className="text-white text-base">By Day of Week</CardTitle></CardHeader>
                     <CardContent style={{ height: 220 }}>
-                        <ResponsiveContainer width="100%" height="100%">
+                        <ResponsiveContainer width="100%" height="100%" initialDimension={{ width: 320, height: 220 }}>
                             <BarChart data={dayChartData} layout="vertical" margin={{ top: 4, right: 40, left: 0, bottom: 0 }}>
                                 <XAxis type="number" stroke="#9ca3af" fontSize={10} tickLine={false} axisLine={false} />
                                 <YAxis type="category" dataKey="day" stroke="#9ca3af" fontSize={10} tickLine={false} axisLine={false} width={28} />
                                 <Tooltip
                                     cursor={{ fill: "rgba(255,255,255,0.05)" }}
-                                    contentStyle={{ backgroundColor: "#18181b", border: "1px solid #27272a", borderRadius: "8px", color: "#fff", fontSize: 12 }}
-                                    labelStyle={{ color: "#f4f4f5" }}
-                                    itemStyle={{ color: "#e9d5ff" }}
+                                    {...TOOLTIP_STYLE}
                                     // eslint-disable-next-line @typescript-eslint/no-explicit-any
                                     formatter={(v: any) => [Number(v).toLocaleString(), "visits"]}
                                 />
@@ -225,7 +227,7 @@ export function StatsDashboard({ data }: StatsDashboardProps) {
                 <Card className="bg-white/5 border-white/10 backdrop-blur-sm">
                     <CardHeader><CardTitle className="text-white text-base">Category Breakdown</CardTitle></CardHeader>
                     <CardContent style={{ height: 300 }}>
-                        <ResponsiveContainer width="100%" height="100%">
+                        <ResponsiveContainer width="100%" height="100%" initialDimension={{ width: 320, height: 220 }}>
                             <PieChart>
                                 <Pie
                                     data={data.categories.slice(0, 8)}
@@ -240,9 +242,7 @@ export function StatsDashboard({ data }: StatsDashboardProps) {
                                     ))}
                                 </Pie>
                                 <Tooltip
-                                    contentStyle={{ backgroundColor: "#18181b", border: "1px solid #27272a", borderRadius: "8px", color: "#fff", fontSize: 12 }}
-                                    labelStyle={{ color: "#f4f4f5" }}
-                                    itemStyle={{ color: "#e9d5ff" }}
+                                    {...TOOLTIP_STYLE}
                                     // eslint-disable-next-line @typescript-eslint/no-explicit-any
                                     formatter={(v: any, name: any) => [Number(v).toLocaleString() + " visits", String(name)]}
                                 />

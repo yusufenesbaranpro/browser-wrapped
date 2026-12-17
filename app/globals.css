@@ -69,19 +69,6 @@ body {
   animation-delay: 4s;
 }
 
-.glass {
-  background: rgba(255, 255, 255, 0.05);
-  backdrop-filter: blur(10px);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-}
-
-.text-stroke {
-  -webkit-text-stroke: 1px rgba(255, 255, 255, 0.2);
-}
-
-.slide-bg {
-  background: radial-gradient(circle at center, #6d28d9 0%, #4c1d95 60%, #1e1b4b 100%);
-}
 /* Visible keyboard focus everywhere */
 :focus-visible {
   outline: 2px solid #c4b5fd;
