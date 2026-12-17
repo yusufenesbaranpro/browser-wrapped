@@ -34,7 +34,7 @@ const PANELS: Record<BrowserId, ReactNode> = {
     chrome: (
         <div className="space-y-4">
             <div>
-                <h4 className="text-sm font-semibold text-white mb-1">Option 1 (easiest): upload the History file directly</h4>
+                <h3 className="text-sm font-semibold text-white mb-1">Option 1 (easiest): upload the History file directly</h3>
                 <ol className="list-decimal list-inside space-y-1 text-sm text-zinc-300 leading-relaxed">
                     <li>Open <C>chrome://version</C> and note the <strong className="text-zinc-100">Profile Path</strong>.</li>
                     <li>Close Chrome (or copy the file while it runs).</li>
@@ -42,7 +42,7 @@ const PANELS: Record<BrowserId, ReactNode> = {
                 </ol>
             </div>
             <div>
-                <h4 className="text-sm font-semibold text-white mb-1">Option 2: extension</h4>
+                <h3 className="text-sm font-semibold text-white mb-1">Option 2: extension</h3>
                 <ol className="list-decimal list-inside space-y-1 text-sm text-zinc-300 leading-relaxed">
                     <li>
                         Install{" "}
